@@ -183,9 +183,12 @@ def node_execute(state: GraphState) -> GraphState:
 
     lines = [l for l in csv_out.splitlines() if l.strip() != ""]
     if lines:
-        columns = lines[0].split(",")
-        for line in lines[1:]:
-            rows.append(line.split(","))
+        import csv
+        reader = csv.reader(lines)
+        parsed = list(reader)
+        if parsed:
+            columns = parsed[0]
+            rows = [list(r) for r in parsed[1:]]
     rlog.info("Node: execute parsed results", extra={"row_count": len(rows), "col_count": len(columns)})
     return {**state, "result_csv": csv_out, "columns": columns, "rows": rows}
 

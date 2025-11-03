@@ -79,14 +79,14 @@ def execute_query(sql: str) -> str:
             # Non-select that committed successfully
             logger.info("Tool:execute_query non-select OK")
             return "OK"
-        # Build a CSV-like string
-        header = ",".join(cols)
-        lines = [header]
+        # Build CSV string with proper quoting
+        import io, csv
+        sio = io.StringIO()
+        writer = csv.writer(sio)
+        writer.writerow(cols)
         for r in rows:
-            # Convert to string and escape commas minimally
-            values = [str(v) if v is not None else "" for v in r]
-            lines.append(",".join(values))
-        out = "\n".join(lines)
+            writer.writerow([("" if v is None else v) for v in r])
+        out = sio.getvalue()
         logger.info("Tool:execute_query returning", extra={"col_count": len(cols), "row_count": len(rows)})
         return out
     except Exception:
